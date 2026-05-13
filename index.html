@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>여행 준비물 체크리스트</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    max-width: 520px;
+    padding: 32px;
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: #718096;
+    margin-bottom: 20px;
+  }
+
+  .progress-box {
+    background: #f7fafc;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+
+  .progress-text {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #4a5568;
+    margin-bottom: 10px;
+  }
+
+  .progress-text strong {
+    color: #667eea;
+    font-size: 16px;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #a0aec0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .preset-btn {
+    padding: 7px 12px;
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #4a5568;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-btn:hover {
+    border-color: #667eea;
+    color: #667eea;
+    background: #f7faff;
+  }
+
+  .preset-btn.clear {
+    color: #e53e3e;
+    border-color: #fed7d7;
+    margin-left: auto;
+  }
+
+  .preset-btn.clear:hover {
+    background: #fff5f5;
+    border-color: #e53e3e;
+  }
+
+  .preset-section {
+    margin-bottom: 18px;
+  }
+
+  .input-area {
+    margin-bottom: 18px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  #itemInput {
+    flex: 1;
+    padding: 12px 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #itemInput:focus {
+    border-color: #667eea;
+  }
+
+  #categorySelect {
+    padding: 12px 10px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    background: #fff;
+    cursor: pointer;
+    color: #4a5568;
+  }
+
+  #categorySelect:focus {
+    border-color: #667eea;
+  }
+
+  #addBtn {
+    padding: 0 20px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s;
+  }
+
+  #addBtn:hover {
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  }
+
+  #addBtn:active {
+    transform: scale(0.97);
+  }
+
+  .list-wrap {
+    max-height: 50vh;
+    overflow-y: auto;
+    margin: 0 -4px;
+    padding: 0 4px;
+  }
+
+  .category-group {
+    margin-bottom: 16px;
+  }
+
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #4a5568;
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+
+  .category-icon {
+    font-size: 16px;
+  }
+
+  .category-count {
+    color: #a0aec0;
+    font-weight: 500;
+    font-size: 12px;
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    background: #f7fafc;
+    border-radius: 10px;
+    transition: background 0.2s;
+  }
+
+  li:hover {
+    background: #edf2f7;
+  }
+
+  li.done {
+    background: #f0fff4;
+  }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border: 2px solid #cbd5e0;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .checkbox.checked {
+    background: #48bb78;
+    border-color: #48bb78;
+  }
+
+  .checkbox.checked::after {
+    content: "";
+    width: 6px;
+    height: 11px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-bottom: 2px;
+  }
+
+  .text {
+    flex: 1;
+    font-size: 15px;
+    color: #2d3748;
+    word-break: break-all;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+
+  .text:hover {
+    background: rgba(102, 126, 234, 0.08);
+  }
+
+  li.done .text {
+    text-decoration: line-through;
+    color: #a0aec0;
+  }
+
+  .edit-input {
+    flex: 1;
+    font-size: 15px;
+    color: #2d3748;
+    padding: 4px 6px;
+    border: 2px solid #667eea;
+    border-radius: 6px;
+    outline: none;
+    font-family: inherit;
+    background: #fff;
+  }
+
+  .delete {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: #cbd5e0;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .delete:hover {
+    background: #fed7d7;
+    color: #e53e3e;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: #a0aec0;
+    font-size: 14px;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: #a0aec0;
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  .list-wrap::-webkit-scrollbar { width: 6px; }
+  .list-wrap::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 3px; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>여행 준비물 체크리스트</h1>
+    <p class="subtitle">템플릿을 불러오거나 직접 항목을 추가하세요</p>
+
+    <div class="progress-box">
+      <div class="progress-text">
+        <span id="progressLabel">아직 항목이 없습니다</span>
+        <strong id="progressPercent">0%</strong>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="preset-section">
+      <div class="section-label">템플릿</div>
+      <div class="preset-row" id="presetRow"></div>
+    </div>
+
+    <div class="input-area">
+      <div class="section-label">항목 추가</div>
+      <div class="input-row">
+        <input type="text" id="itemInput" placeholder="예: 여권, 충전기..." maxlength="40">
+        <select id="categorySelect"></select>
+        <button id="addBtn">추가</button>
+      </div>
+    </div>
+
+    <div class="list-wrap" id="listWrap"></div>
+    <p class="hint">항목을 더블클릭하면 수정할 수 있어요</p>
+  </div>
+
+<script>
+  const CATEGORIES = [
+    { id: 'docs',     name: '서류',     icon: '📄' },
+    { id: 'tech',     name: '전자기기', icon: '🔌' },
+    { id: 'clothes',  name: '의류',     icon: '👕' },
+    { id: 'toilet',   name: '세면도구', icon: '🧴' },
+    { id: 'misc',     name: '기타',     icon: '🎒' }
+  ];
+
+  const PRESETS = {
+    overseas: {
+      label: '✈️ 해외여행',
+      items: [
+        ['여권', 'docs'], ['항공권/E-티켓', 'docs'], ['숙소 예약 확인서', 'docs'],
+        ['여행자보험', 'docs'], ['신용카드', 'docs'], ['현지 통화', 'docs'],
+        ['휴대폰', 'tech'], ['보조배터리', 'tech'], ['충전기', 'tech'],
+        ['멀티 어댑터', 'tech'], ['이어폰', 'tech'],
+        ['속옷', 'clothes'], ['양말', 'clothes'], ['상의', 'clothes'],
+        ['하의', 'clothes'], ['잠옷', 'clothes'], ['겉옷', 'clothes'],
+        ['칫솔/치약', 'toilet'], ['샴푸/린스', 'toilet'], ['스킨케어', 'toilet'],
+        ['선크림', 'toilet'],
+        ['상비약', 'misc'], ['우산', 'misc'], ['선글라스', 'misc']
+      ]
+    },
+    domestic: {
+      label: '🚗 국내여행',
+      items: [
+        ['신분증', 'docs'], ['숙소 예약 확인서', 'docs'], ['신용카드/현금', 'docs'],
+        ['휴대폰', 'tech'], ['보조배터리', 'tech'], ['충전기', 'tech'],
+        ['속옷', 'clothes'], ['양말', 'clothes'], ['상의', 'clothes'],
+        ['하의', 'clothes'], ['잠옷', 'clothes'],
+        ['칫솔/치약', 'toilet'], ['스킨케어', 'toilet'], ['선크림', 'toilet'],
+        ['상비약', 'misc'], ['우산', 'misc']
+      ]
+    },
+    camping: {
+      label: '🏕️ 캠핑',
+      items: [
+        ['신분증', 'docs'], ['예약 확인서', 'docs'],
+        ['휴대폰', 'tech'], ['보조배터리', 'tech'], ['랜턴', 'tech'],
+        ['헤드랜턴', 'tech'],
+        ['방한 자켓', 'clothes'], ['긴팔/긴바지', 'clothes'], ['양말', 'clothes'],
+        ['모자', 'clothes'],
+        ['세면도구', 'toilet'], ['수건', 'toilet'],
+        ['텐트', 'misc'], ['침낭/매트', 'misc'], ['버너/코펠', 'misc'],
+        ['식기/수저', 'misc'], ['아이스박스', 'misc'], ['모기 기피제', 'misc'],
+        ['상비약', 'misc'], ['쓰레기봉투', 'misc']
+      ]
+    },
+    business: {
+      label: '💼 출장',
+      items: [
+        ['신분증/여권', 'docs'], ['항공권/티켓', 'docs'], ['명함', 'docs'],
+        ['업무 자료', 'docs'], ['법인카드/영수증철', 'docs'],
+        ['노트북', 'tech'], ['노트북 충전기', 'tech'], ['휴대폰', 'tech'],
+        ['보조배터리', 'tech'], ['멀티 어댑터', 'tech'],
+        ['정장/셔츠', 'clothes'], ['넥타이', 'clothes'], ['구두', 'clothes'],
+        ['속옷/양말', 'clothes'],
+        ['세면도구', 'toilet'], ['면도기', 'toilet'], ['스킨케어', 'toilet'],
+        ['상비약', 'misc'], ['우산', 'misc']
+      ]
+    }
+  };
+
+  const input = document.getElementById('itemInput');
+  const categorySelect = document.getElementById('categorySelect');
+  const addBtn = document.getElementById('addBtn');
+  const listWrap = document.getElementById('listWrap');
+  const presetRow = document.getElementById('presetRow');
+  const progressLabel = document.getElementById('progressLabel');
+  const progressPercent = document.getElementById('progressPercent');
+  const progressFill = document.getElementById('progressFill');
+
+  let items = [];
+  let nextId = 1;
+  let editingId = null;
+
+  CATEGORIES.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = `${c.icon} ${c.name}`;
+    categorySelect.appendChild(opt);
+  });
+  categorySelect.value = 'misc';
+
+  Object.entries(PRESETS).forEach(([key, preset]) => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn';
+    btn.textContent = preset.label;
+    btn.addEventListener('click', () => loadPreset(key));
+    presetRow.appendChild(btn);
+  });
+  const clearBtn = document.createElement('button');
+  clearBtn.className = 'preset-btn clear';
+  clearBtn.textContent = '전체 삭제';
+  clearBtn.addEventListener('click', clearAll);
+  presetRow.appendChild(clearBtn);
+
+  function render() {
+    listWrap.innerHTML = '';
+
+    if (items.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = '템플릿을 불러오거나 항목을 추가해보세요';
+      listWrap.appendChild(empty);
+      updateProgress();
+      return;
+    }
+
+    CATEGORIES.forEach(cat => {
+      const catItems = items.filter(i => i.category === cat.id);
+      if (catItems.length === 0) return;
+
+      const group = document.createElement('div');
+      group.className = 'category-group';
+
+      const header = document.createElement('div');
+      header.className = 'category-header';
+      const doneCount = catItems.filter(i => i.done).length;
+      header.innerHTML = `
+        <span class="category-icon">${cat.icon}</span>
+        <span>${cat.name}</span>
+        <span class="category-count">${doneCount}/${catItems.length}</span>
+      `;
+      group.appendChild(header);
+
+      const ul = document.createElement('ul');
+      catItems.forEach(item => ul.appendChild(buildItemLi(item)));
+      group.appendChild(ul);
+      listWrap.appendChild(group);
+    });
+
+    updateProgress();
+  }
+
+  function buildItemLi(item) {
+    const li = document.createElement('li');
+    if (item.done) li.classList.add('done');
+
+    const checkbox = document.createElement('div');
+    checkbox.className = 'checkbox' + (item.done ? ' checked' : '');
+    checkbox.addEventListener('click', () => toggleItem(item.id));
+    li.appendChild(checkbox);
+
+    if (editingId === item.id) {
+      const editInput = document.createElement('input');
+      editInput.className = 'edit-input';
+      editInput.value = item.text;
+      editInput.maxLength = 40;
+      editInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') commitEdit(item.id, editInput.value);
+        else if (e.key === 'Escape') { editingId = null; render(); }
+      });
+      editInput.addEventListener('blur', () => commitEdit(item.id, editInput.value));
+      li.appendChild(editInput);
+      setTimeout(() => { editInput.focus(); editInput.select(); }, 0);
+    } else {
+      const text = document.createElement('span');
+      text.className = 'text';
+      text.textContent = item.text;
+      text.title = '클릭: 체크 / 더블클릭: 수정';
+      let clickTimer = null;
+      text.addEventListener('click', () => {
+        if (clickTimer) return;
+        clickTimer = setTimeout(() => {
+          clickTimer = null;
+          toggleItem(item.id);
+        }, 220);
+      });
+      text.addEventListener('dblclick', () => {
+        if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; }
+        startEdit(item.id);
+      });
+      li.appendChild(text);
+    }
+
+    const del = document.createElement('button');
+    del.className = 'delete';
+    del.textContent = '×';
+    del.title = '삭제';
+    del.addEventListener('click', () => deleteItem(item.id));
+    li.appendChild(del);
+
+    return li;
+  }
+
+  function updateProgress() {
+    const total = items.length;
+    const done = items.filter(i => i.done).length;
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+    progressLabel.textContent = total === 0
+      ? '아직 항목이 없습니다'
+      : `${total}개 중 ${done}개 완료`;
+    progressPercent.textContent = percent + '%';
+    progressFill.style.width = percent + '%';
+  }
+
+  function addItem() {
+    const text = input.value.trim();
+    if (!text) return;
+    items.push({
+      id: nextId++,
+      text,
+      done: false,
+      category: categorySelect.value
+    });
+    input.value = '';
+    input.focus();
+    render();
+  }
+
+  function toggleItem(id) {
+    const item = items.find(i => i.id === id);
+    if (item) item.done = !item.done;
+    render();
+  }
+
+  function deleteItem(id) {
+    items = items.filter(i => i.id !== id);
+    if (editingId === id) editingId = null;
+    render();
+  }
+
+  function startEdit(id) {
+    editingId = id;
+    render();
+  }
+
+  function commitEdit(id, newText) {
+    const trimmed = newText.trim();
+    const item = items.find(i => i.id === id);
+    if (item) {
+      if (trimmed) item.text = trimmed;
+    }
+    editingId = null;
+    render();
+  }
+
+  function loadPreset(key) {
+    const preset = PRESETS[key];
+    if (!preset) return;
+    if (items.length > 0) {
+      const ok = confirm(`현재 목록을 지우고 "${preset.label}" 템플릿을 불러올까요?`);
+      if (!ok) return;
+    }
+    items = preset.items.map(([text, category]) => ({
+      id: nextId++,
+      text,
+      done: false,
+      category
+    }));
+    editingId = null;
+    render();
+  }
+
+  function clearAll() {
+    if (items.length === 0) return;
+    if (!confirm('모든 항목을 삭제할까요?')) return;
+    items = [];
+    editingId = null;
+    render();
+  }
+
+  addBtn.addEventListener('click', addItem);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') addItem();
+  });
+
+  render();
+</script>
+</body>
+</html>
